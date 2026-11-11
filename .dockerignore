@@ -1,0 +1,14 @@
+.git
+**/.DS_Store
+*.docx
+bin
+build
+**/bin
+**/build
+**/*.o
+**/*.d
+**/*.out
+**/*.log
+stress/results
+util
+lib

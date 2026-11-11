@@ -1,0 +1,10 @@
+stress/results/
+.DS_Store
+__pycache__/
+*.pyc
+bin/
+build/
+# run artifacts in the original tree
+ORIGINAL_IMPLEMENTATION/**/*.out
+ORIGINAL_IMPLEMENTATION/**/*.log
+ORIGINAL_IMPLEMENTATION/**/pkt_*

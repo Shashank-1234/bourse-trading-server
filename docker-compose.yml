@@ -1,0 +1,44 @@
+services:
+  # Plain server you can point util/client or your own client at.
+  server:
+    build: .
+    image: bourse:latest
+    environment:
+      BOURSE_TREE: ${BOURSE_TREE:-original}
+    ports:
+      - "3333:3333"
+    stop_signal: SIGHUP   # the server's own graceful-shutdown signal
+    security_opt:
+      - seccomp:unconfined   # Docker's default profile blocks io_uring (BOURSE_TREE=uring)
+
+  # Stress suite. Starts its own server instances inside the container so it
+  # can restart them per scenario, apply ulimits, and read sanitizer output.
+  stress:
+    build: .
+    image: bourse:latest
+    command: ["/stress/run_all.sh"]
+    environment:
+      TREES: ${TREES:-original root}
+      DURATION: ${DURATION:-10}
+    volumes:
+      - ./stress/results:/results
+    # Needed by TSan on kernels with high ASLR entropy (setarch -R).
+    security_opt:
+      - seccomp:unconfined
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+
+  # FlexSC-style before/after benchmark (stress/flexsc_bench.py). Privileged so
+  # perf can read syscall tracepoints/counters and taskset can pin CPUs.
+  bench:
+    build: .
+    image: bourse:latest
+    command: ["python3", "-u", "/stress/flexsc_bench.py"]
+    privileged: true
+    environment:
+      TRIALS: ${TRIALS:-3}
+      DURATION: ${DURATION:-6}
+    volumes:
+      - ./stress/results:/results
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
